@@ -8,7 +8,7 @@ version = "0.2.0"
 description = "Bagel Labs’ world-action model for bimanual robot manipulation"
 authors = [{name = "The Bagel-Robotics-1 Authors"}]
 readme = "README.pypi.md"
-license = "MIT AND Apache-2.0"
+license = "LicenseRef-Bagel-Labs-Research-1.0 AND MIT AND Apache-2.0"
 license-files = ["LICENSE", "licenses/*"]
 requires-python = ">=3.10"
 dependencies = []

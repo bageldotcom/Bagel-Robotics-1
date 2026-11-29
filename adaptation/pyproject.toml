@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "br1-task-adaptation"
+version = "0.1.0"
+description = "Client task adaptation kit for the released Bagel-Robotics-1 checkpoint"
+requires-python = ">=3.10"
+readme = "README.md"
+license = "LicenseRef-Bagel-Labs-Research-1.0"
+license-files = ["LICENSE", "NOTICE", "licenses/*"]
+dependencies = ["numpy>=1.26.4,<3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "torch>=2.11"]
+download = ["huggingface-hub==0.36.0"]
+
+[project.scripts]
+br1-adapt = "br1_adapt.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+br1_adapt = ["resources/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["checks"]
+python_files = ["check_*.py"]

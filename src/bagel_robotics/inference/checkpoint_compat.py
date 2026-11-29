@@ -42,5 +42,5 @@ def canonicalize_config(value):
 
 def action_config(payload):
     if payload.get("format") not in {ACTION_FORMAT, *COMPATIBILITY["accepted_action_formats"]}:
-        raise ValueError("Expected an exported VPP2 action checkpoint")
+        raise ValueError("Expected an exported action checkpoint in a supported format")
     return canonicalize_config(payload["resolved_config"])

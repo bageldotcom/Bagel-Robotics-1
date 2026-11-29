@@ -1,0 +1,30 @@
+{
+  "schema": "br1-task-v1",
+  "task": "YOUR_DOWNSTREAM_TASK_INSTRUCTION",
+  "fps": 25,
+  "active_arms": 1,
+  "coordinate_frame": "robot_base; positions in meters; orientation qw,qx,qy,qz",
+  "gripper": "opening / calibrated_max_opening; 0=closed, 1=fully open",
+  "camera_mapping": {
+    "head": "head",
+    "left_wrist": "left_wrist",
+    "right_wrist": "black"
+  },
+  "dataset": "../data/single_arm",
+  "base_bundle": "../models/BR1",
+  "wan_root": "../models/Wan2.1-I2V-14B-480P",
+  "training": {
+    "steps": 500,
+    "video_lr": 1e-05,
+    "action_lr": 0.0001,
+    "seed": 7,
+    "validate_every": 50,
+    "validation_windows": 6
+  },
+  "inference": {
+    "steps": 10,
+    "sigma_shift": 1.0,
+    "horizon": 32,
+    "replan_steps": 16
+  }
+}

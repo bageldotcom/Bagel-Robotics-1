@@ -78,7 +78,7 @@ def create_vpp2_wan21_14b(
     if isinstance(action_scheduler, DictConfig):
         action_scheduler = OmegaConf.to_container(action_scheduler, resolve=True)
     if action_scheduler is None:
-        raise ValueError("`action_scheduler` is required for VPP2 Wan2.1-14B.")
+        raise ValueError("`action_scheduler` is required to load the policy.")
     if not isinstance(action_scheduler, dict):
         raise ValueError(f"`action_scheduler` must be dict-like, got {type(action_scheduler)}")
     required_action_scheduler_keys = {"train_shift", "infer_shift", "num_train_timesteps"}

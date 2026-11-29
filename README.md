@@ -75,27 +75,13 @@ RoboDojo writes the outcome to `_result.json` in the run directory under `eval_r
 The policy uses images from a head camera and two wrist cameras. It predicts **32 actions** at a time and executes **16** before replanning from fresh observations.
 
 <a name="training"></a>
+<a name="what-did-bagel-labs-train"></a>
 
-### What did Bagel Labs train?
+### Bagel Labs’ contribution
 
-Bagel Labs trained the video expert on robot demonstrations while keeping the action expert fixed. The video expert supplies the visual features used to predict both arms’ movements. The training data spans **35 tasks** in the [RoboDojo dataset](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo), with 30,000 demonstration windows selected for fitting and 1,119 for monitoring.
+Bagel Labs trained and released a compact video expert for Bagel-Robotics-1. It has **3.93 billion fewer parameters**, a 23.95% reduction.
 
-<details>
-<summary>Training method and architecture</summary>
-
-Bagel Labs’ Data-Efficient Adaptive Pruning (DEAP) method selects demonstration windows, learns which components of the video expert to retain, and trains the resulting expert with action supervision. This reduced the video expert from 16,394,878,784 to 12,468,409,664 parameters, a 23.95% reduction.
-
-<p align="center">
-  <img src="assets/readme/approach.svg" alt="DEAP training stages and the deployed policy’s action loop" width="100%">
-</p>
-
-| Implementation | Guide |
-| --- | --- |
-| [Demonstration selection](src/bagel_robotics/data_selection) | [Data preparation](docs/DATA.md) |
-| [Mask learning and model export](src/bagel_robotics/adaptive_pruning) | [Method](docs/METHOD.md) |
-| [Recovery training](src/bagel_robotics/recovery) | [Reproduction](docs/REPRODUCE.md) |
-
-</details>
+The released policy **debuted at No. 3 among standalone models on RoboDojo-Sim**. We also demonstrated it on physical robots performing tube placement and object sorting. [Watch the physical robot demos](https://blog.bagel.com/p/bagel-robotics-1).
 
 <a name="quick-start"></a>
 
@@ -130,9 +116,9 @@ The public policy bundle includes the video and action weights, compact architec
 
 ## Research and commercial use
 
-Independent researchers and teams at universities, nonprofits, and public research institutions can use Bagel Labs’ contributions to the weights free of charge for noncommercial research. You can run the model, fine-tune it on your own robot demonstrations, and publish your results under the [Bagel Labs Research License 1.0](WEIGHTS-LICENSE.md).
+The [Bagel Labs Research License 1.0](LICENSE) covers Bagel Labs’ contributions to the source code, documentation, adaptation package, and checkpoint weights. Independent researchers and teams at universities, nonprofits, and public research institutions can use those contributions free of charge for noncommercial research. You can run the model, fine-tune it on your own robot demonstrations, and publish your results.
 
-Commercial use and all use by or on behalf of a for-profit company, including internal research and benchmarking, require a separate paid agreement. [Contact Bagel Labs about licensing](https://www.bagel.com/partner).
+Commercial use and all use of the covered contributions by or on behalf of a for-profit company, including internal research and benchmarking, require a separate paid written agreement. Third-party components retain their terms as described in the [third-party notices](licenses/THIRD-PARTY-NOTICES.txt). [Contact Bagel Labs about licensing](https://www.bagel.com/partner).
 
 <a name="repository-map"></a>
 
@@ -141,7 +127,7 @@ Commercial use and all use by or on behalf of a for-profit company, including in
 ```text
 src/bagel_robotics/
   data_selection/       Demonstration conversion, selection and split checks
-  adaptive_pruning/     Mask learning, tensor geometry and physical export
+  adaptive_pruning/     Model compression
   recovery/             Compact-model training and resume handling
   models/               Shared video/action model implementation
   inference/            Compact loading and action prediction
@@ -150,12 +136,6 @@ configs/                Recipes, local paths and model download pins
 benchmarks/robodojo/     Thin XPolicyLab policy adapter
 tests/                  Focused package and method checks
 docs/                   Method, data, reproduction and evaluation guides
-```
-
-The command surface follows the research pipeline:
-
-```text
-prepare-data → select-data → learn-masks → prune → recover → evaluate
 ```
 
 Each command reads an explicit configuration. `doctor` checks the inputs before a run. Model identifiers, training schedules and benchmark revisions live in configuration files.
@@ -190,4 +170,4 @@ Bagel Labs (2026). *Bagel-Robotics-1* (checkpoint `cp1000`). [Model release](htt
 
 ## Acknowledgements
 
-We thank the RoboDojo team for the benchmark, XPolicyLab for the evaluation framework, and the researchers who shared the upstream code and weights. See the [source and artifact notices](https://huggingface.co/bageldotcom/Bagel-Robotics-1/blob/main/THIRD_PARTY_NOTICES.md).
+We thank the contributors behind the upstream components, dataset, and evaluation tools. See the [repository notices](licenses/THIRD-PARTY-NOTICES.txt) and [model artifact notices](https://huggingface.co/bageldotcom/Bagel-Robotics-1/blob/main/THIRD_PARTY_NOTICES.md).

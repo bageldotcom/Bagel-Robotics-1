@@ -18,4 +18,4 @@ The package requires Python 3.10 or newer. The documented model workflows use Li
 - [Model weights and model card](https://huggingface.co/bageldotcom/Bagel-Robotics-1)
 - [Model release and robot demos](https://blog.bagel.com/p/bagel-robotics-1)
 
-The package source is distributed under the MIT and Apache 2.0 licenses. See the [Bagel Labs Research License](https://github.com/bageldotcom/Bagel-Robotics-1/blob/main/WEIGHTS-LICENSE.md) for the model weights.
+The [Bagel Labs Research License 1.0](https://github.com/bageldotcom/Bagel-Robotics-1/blob/main/LICENSE) covers Bagel Labs’ contributions to the package and checkpoint weights. Upstream components retain their own terms. See the [third-party notices](https://github.com/bageldotcom/Bagel-Robotics-1/blob/main/licenses/THIRD-PARTY-NOTICES.txt).

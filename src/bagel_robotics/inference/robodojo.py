@@ -98,10 +98,10 @@ class Model(ModelTemplate):
         dataset_stats_path = self.model_cfg.get("dataset_stats_path")
         if _is_none_like(checkpoint_path):
             raise FileNotFoundError(
-                "VPP2 requires checkpoint_path/ckpt_setting for real deployment."
+                "Set checkpoint_path or ckpt_setting to deploy Bagel-Robotics-1."
             )
         if _is_none_like(dataset_stats_path):
-            raise FileNotFoundError("VPP2 requires dataset_stats_path for real deployment.")
+            raise FileNotFoundError("Set dataset_stats_path to deploy Bagel-Robotics-1.")
         from bagel_robotics.inference.policy import get_model
 
         upstream_cfg = dict(self.model_cfg)
@@ -249,7 +249,9 @@ class Model(ModelTemplate):
                 if last is not None and int(step) <= last:
                     self.history_guard_duplicates += 1
                     print(
-                        f"[VPP2][history-guard] duplicate infer step={step} last={last} client={self._client_key()} total_duplicates={self.history_guard_duplicates}",
+                        f"[Bagel-Robotics-1][history-guard] duplicate infer step={step} "
+                        f"last={last} client={self._client_key()} "
+                        f"total_duplicates={self.history_guard_duplicates}",
                         flush=True,
                     )
                     current = observation_history[-1]
@@ -285,7 +287,9 @@ class Model(ModelTemplate):
         if recorded != expected:
             self.history_guard_mismatches += 1
             print(
-                f"[VPP2][history-guard] MISMATCH inference={count} recorded_obs_step={recorded} expected={expected} client={self._client_key()} total_mismatches={self.history_guard_mismatches}",
+                f"[Bagel-Robotics-1][history-guard] MISMATCH inference={count} "
+                f"recorded_obs_step={recorded} expected={expected} client={self._client_key()} "
+                f"total_mismatches={self.history_guard_mismatches}",
                 flush=True,
             )
 
