@@ -1,0 +1,4 @@
+# Linux/Python 3.10; install the upstream CUDA torch wheels first (docs/QUICKSTART.md).
+# Pin source, not the mutable PyPI version or main branch.
+bagel-robotics[inference] @ git+https://github.com/bageldotcom/Bagel-Robotics-1.git@5ee336773d06019ff3d260ac4a9124f69d7dd7f7
+-e .

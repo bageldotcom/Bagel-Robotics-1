@@ -1,0 +1,4 @@
+id,group,split,path
+recording-001,session-a,train,episodes/001.npz
+recording-002,session-b,validation,episodes/002.npz
+recording-003,session-c,test,episodes/003.npz
