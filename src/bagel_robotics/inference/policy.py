@@ -1,6 +1,7 @@
 """EE16 RoboDojo policy: T-shaped RGB, history8, cached-video Euler action inference."""
 
 from collections import deque
+import os
 from pathlib import Path
 from typing import Any, Dict, Optional
 import numpy as np
@@ -140,6 +141,75 @@ def compose_training_condition(
     return condition.mul(2.0).sub(1.0).unsqueeze(0).contiguous()
 
 
+class _CudaGraphStep:
+    """Replay one fixed-shape call through a CUDA graph.
+
+    The graph records the function's own eager kernels, so a replay computes
+    the same values as calling the function directly.  Inputs are copied into
+    static buffers before every replay; the video KV cache is copied only when
+    a new chunk passes a new set of tensors.
+    """
+
+    def __init__(self, fn):
+        self._fn = fn
+        self._static = None
+        self._graph = None
+        self._out = None
+        self._kv_ref = None
+
+    @staticmethod
+    def _clone(value):
+        if isinstance(value, torch.Tensor):
+            return value.clone()
+        if isinstance(value, list):
+            return [_CudaGraphStep._clone(item) for item in value]
+        if isinstance(value, tuple):
+            return tuple(_CudaGraphStep._clone(item) for item in value)
+        if isinstance(value, dict):
+            return {key: _CudaGraphStep._clone(item) for key, item in value.items()}
+        return value
+
+    @staticmethod
+    def _copy_into(destination, source):
+        if isinstance(source, torch.Tensor):
+            destination.copy_(source)
+        elif isinstance(source, (list, tuple)):
+            for dest_item, src_item in zip(destination, source):
+                _CudaGraphStep._copy_into(dest_item, src_item)
+        elif isinstance(source, dict):
+            for key in source:
+                _CudaGraphStep._copy_into(destination[key], source[key])
+
+    def __call__(self, **kwargs):
+        if self._graph is None and self._static is None:
+            self._static = self._clone(kwargs)
+            return self._fn(**kwargs)
+        if self._graph is None:
+            self._copy_into(self._static, kwargs)
+            self._kv_ref = kwargs.get("video_kv_cache")
+            stream = torch.cuda.Stream()
+            stream.wait_stream(torch.cuda.current_stream())
+            with torch.cuda.stream(stream):
+                for _ in range(2):
+                    self._fn(**self._static)
+            torch.cuda.current_stream().wait_stream(stream)
+            graph = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(graph):
+                self._out = self._fn(**self._static)
+            self._graph = graph
+            graph.replay()
+            return self._out
+        for key, value in kwargs.items():
+            if key == "video_kv_cache":
+                if value is not self._kv_ref:
+                    self._copy_into(self._static[key], value)
+                    self._kv_ref = value
+                continue
+            self._copy_into(self._static[key], value)
+        self._graph.replay()
+        return self._out
+
+
 class RoboDojoVPP2Policy:
     def __init__(
         self,
@@ -196,6 +266,7 @@ class RoboDojoVPP2Policy:
         model.action_expert.load_state_dict(payload["action_expert"], strict=True)
         model.proprio_encoder.load_state_dict(payload["proprio_encoder"], strict=True)
         self.model = model.eval()
+        self._enable_cuda_graph()
         self.processor = instantiate(data.processor).eval()
         stats = (
             Path(dataset_stats_path)
@@ -249,6 +320,19 @@ class RoboDojoVPP2Policy:
 
     def set_request_context(self, context: Dict[str, Any]) -> None:
         self._request_context = dict(context or {})
+
+    def _enable_cuda_graph(self) -> None:
+        """Replay the 10-step action loop through a CUDA graph (bit-identical)."""
+        if os.environ.get("BAGEL_DISABLE_CUDA_GRAPH") == "1":
+            return
+        if self.model.device.type != "cuda":
+            return
+        freqs = getattr(self.model.action_expert, "freqs", None)
+        if isinstance(freqs, torch.Tensor) and not freqs.is_cuda:
+            self.model.action_expert.freqs = freqs.to(self.model.device)
+        self.model._predict_action_noise_with_cache = _CudaGraphStep(
+            self.model._predict_action_noise_with_cache
+        )
 
     def _compose_observation_image(self, observation: Dict[str, Any]) -> torch.Tensor:
         images = observation["observation"]
